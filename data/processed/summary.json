@@ -1,0 +1,50 @@
+{
+ "kth": {
+  "per_class": {
+   "walking": 100,
+   "standing": 100
+  },
+  "standing_sources": {
+   "handwaving": 50,
+   "handclapping": 50
+  },
+  "per_fold": {
+   "0": {
+    "standing": 20,
+    "walking": 20
+   },
+   "1": {
+    "standing": 20,
+    "walking": 20
+   },
+   "2": {
+    "standing": 20,
+    "walking": 20
+   },
+   "3": {
+    "standing": 20,
+    "walking": 20
+   },
+   "4": {
+    "standing": 20,
+    "walking": 20
+   }
+  },
+  "persons": 25
+ },
+ "stock_test": {
+  "per_class": {
+   "walking": 46,
+   "standing": 44
+  },
+  "per_clip": {
+   "commons_Bagrati-Cathedral-walking-man_t0-7.5.mp4": 12,
+   "commons_Bagrati-Cathedral-walking-man_t12.5-18.mp4": 11,
+   "commons_Kobuleti2025ispani-walking_t9-33.mp4": 12,
+   "commons_Monahejo_Geghard_04_t14-19.8.mp4": 12,
+   "commons_Pasejo_en_Hong_Kong_Island_2014.webm": 10,
+   "commons_People_waiting_to_cross_the_street_crop_t0-8.mp4": 21,
+   "commons_Walking_in_the_sands.webm": 12
+  }
+ }
+}
