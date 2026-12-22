@@ -1,0 +1,20 @@
+# Environment
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Raw downloads (re-create with scripts/download_data.py)
+data/raw/
+
+# Model weights (downloaded automatically by Ultralytics / timm)
+models/*.pt
+models/*.onnx
+
+# Local logs
+setup_log.txt
+*.log
+reports/train_log.txt
+
+# Assessment brief (not ours to publish)
+*.pdf
