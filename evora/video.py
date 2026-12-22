@@ -4,7 +4,8 @@ Per frame:
   1. YOLO26-pose finds each person (box + 17 keypoints); ByteTrack gives each one a stable ID.
   2. Image model: the pose MLP gives P(walking) from this frame alone.
   3. Motion model: from that person's last ~1 s of keypoints, P(walking) from leg movement.
-  4. Fusion: average of the two log-odds (motion is used once enough history exists).
+  4. Fusion: the photo model gives the first guess; once ~0.5 s of leg history exists the motion
+     model decides ("motion_first"). The older rule, an equal vote of the two, is fusion="equal".
   5. Smoothing: exponential moving average over time, then hysteresis so the label only flips
      when the evidence is clear (P > 0.6 to become Walking, P < 0.4 to become Standing).
 """
@@ -110,7 +111,10 @@ class ImageModel:
 class VideoAnalyzer:
     def __init__(self, imgsz: int = 640, use_image=True, use_motion=True, smooth=True,
                  motion_model: str = "motion_body.json", tracker: str = "bytetrack.yaml",
-                 pose_model: str = "yolo26n-pose", conf: float = 0.25):
+                 pose_model: str = "yolo26n-pose", conf: float = 0.25, fusion: str = "motion_first"):
+        if fusion not in ("motion_first", "equal"):
+            raise ValueError("fusion must be 'motion_first' or 'equal'")
+        self.fusion = fusion
         # For far-away CCTV views use pose_model="yolo26s-pose", imgsz=1280, conf=0.15: on 12 Abbey Road
         # frames this found 9.2 people per frame against 5.4 with the defaults.
         self.pose = load_pose_model(ROOT / "models" / f"{pose_model}.pt")
@@ -148,8 +152,13 @@ class VideoAnalyzer:
                 feats = window_features([h[0] for h in tr.history], [h[1] for h in tr.history])
                 p_mot = self.motion.proba(feats) if feats else None
 
-            zs = [_logit(q) for q in (p_img, p_mot) if q is not None]
-            p_fused = _sigmoid(sum(zs) / len(zs)) if zs else None
+            if self.fusion == "motion_first" and p_mot is not None:
+                # Walking means moving. Legs apart in one frame can be either class, so once we have
+                # enough leg history the motion model decides and the photo model is only the first guess.
+                p_fused = p_mot
+            else:
+                zs = [_logit(q) for q in (p_img, p_mot) if q is not None]
+                p_fused = _sigmoid(sum(zs) / len(zs)) if zs else None
 
             if p_fused is not None:
                 z = _logit(p_fused)

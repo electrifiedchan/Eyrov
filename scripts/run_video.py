@@ -34,6 +34,8 @@ def main() -> None:
     ap.add_argument("--pose-model", default="yolo26n-pose",
                     help="person/pose detector: yolo26n-pose (fast) or yolo26s-pose (finds more small people)")
     ap.add_argument("--conf", type=float, default=0.25, help="detector confidence cut-off; lower finds more people")
+    ap.add_argument("--fusion", default="motion_first", choices=["motion_first", "equal"],
+                    help="motion_first: leg movement decides once available; equal: photo and motion vote equally")
     ap.add_argument("--no-image", action="store_true")
     ap.add_argument("--no-motion", action="store_true")
     ap.add_argument("--no-smooth", action="store_true")
@@ -41,7 +43,8 @@ def main() -> None:
     stats = run(a.source, save=a.save, show=a.show, max_seconds=a.max_seconds, imgsz=a.imgsz,
                 max_height=a.max_height, csv_path=a.csv, note=a.note,
                 use_image=not a.no_image, use_motion=not a.no_motion, smooth=not a.no_smooth,
-                pose_model=a.pose_model, conf=a.conf)
+                pose_model=a.pose_model, conf=a.conf, fusion=a.fusion,
+                progress=None if a.show else f"Processing ({a.fusion})")
     print(json.dumps(stats))
 
 
