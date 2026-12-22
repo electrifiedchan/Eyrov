@@ -2,7 +2,7 @@
 
 For every KTH video (walking / handwaving / handclapping) we run YOLO26-pose on the first annotated
 segment (up to 100 frames at 25 fps), cut the keypoint sequence into 1-second windows, and compute
-the motion features in evora/motion.py.
+the motion features in eyrov/motion.py.
 
 KTH walkers are all seen side-on, where the stride is easy to see. To cover walking toward and away
 from the camera, we add two fixed-camera CC BY YouTube clips. Their people are labelled
@@ -34,9 +34,9 @@ from sklearn.metrics import accuracy_score, roc_auc_score
 from tqdm import tqdm
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from evora import ROOT  # noqa: E402
-from evora.motion import FEATURES_ALL, FEATURES_BODY, MotionModel, window_features  # noqa: E402
-from evora.pose import (L_HIP, L_SHO, R_HIP, R_SHO, is_usable, load_pose_model,  # noqa: E402
+from eyrov import ROOT  # noqa: E402
+from eyrov.motion import FEATURES_ALL, FEATURES_BODY, MotionModel, window_features  # noqa: E402
+from eyrov.pose import (L_HIP, L_SHO, R_HIP, R_SHO, is_usable, load_pose_model,  # noqa: E402
                         result_to_people, square_crop)
 from scripts.build_dataset import RAW, read_sequences  # noqa: E402
 

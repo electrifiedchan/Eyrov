@@ -21,10 +21,10 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from evora import ROOT  # noqa: E402
+from eyrov import ROOT  # noqa: E402
 
 RAW = ROOT / "data" / "raw"
-UA = {"User-Agent": "Evora-student-project/0.1 (standing-vs-walking classifier)"}
+UA = {"User-Agent": "Eyrov-student-project/0.1 (standing-vs-walking classifier)"}
 
 KTH_URL = "https://www.csc.kth.se/cvap/actions/"
 KTH_CLASSES = ["walking", "handwaving", "handclapping"]

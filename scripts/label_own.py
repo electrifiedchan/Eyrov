@@ -22,8 +22,8 @@ import numpy as np
 from tqdm import tqdm
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from evora import ROOT  # noqa: E402
-from evora.pose import L_HIP, L_SHO, R_HIP, R_SHO, load_pose_model, result_to_people  # noqa: E402
+from eyrov import ROOT  # noqa: E402
+from eyrov.pose import L_HIP, L_SHO, R_HIP, R_SHO, load_pose_model, result_to_people  # noqa: E402
 
 HALF_WIN_S = 0.5            # movement is measured over +/- 0.5 s around each frame
 MOVE_SCALE, MOVE_X = 0.10, 0.6    # walking: log-size change per second, or torso lengths per second

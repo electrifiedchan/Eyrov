@@ -34,8 +34,8 @@ import pandas as pd
 from tqdm import tqdm
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from evora import ROOT  # noqa: E402
-from evora.pose import is_usable, load_pose_model, result_to_people, square_crop  # noqa: E402
+from eyrov import ROOT  # noqa: E402
+from eyrov.pose import is_usable, load_pose_model, result_to_people, square_crop  # noqa: E402
 from scripts.download_data import STOCK  # noqa: E402
 
 SEED = 42

@@ -32,9 +32,9 @@ from sklearn.metrics import accuracy_score, f1_score, roc_auc_score
 from tqdm import tqdm
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from evora import ROOT  # noqa: E402
-from evora.features import ALL_BODY, LOWER_BODY, pose_vector  # noqa: E402
-from evora.models import (DinoEncoder, Head, ZeroShotSigLIP, finetune_mobilenet,  # noqa: E402
+from eyrov import ROOT  # noqa: E402
+from eyrov.features import ALL_BODY, LOWER_BODY, pose_vector  # noqa: E402
+from eyrov.models import (DinoEncoder, Head, ZeroShotSigLIP, finetune_mobilenet,  # noqa: E402
                           mobilenet_proba, train_head)
 
 DATA = ROOT / "data" / "processed"

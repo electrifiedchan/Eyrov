@@ -13,8 +13,8 @@ import numpy as np
 from tqdm import tqdm
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from evora import ROOT  # noqa: E402
-from evora.video import VideoAnalyzer, run  # noqa: E402
+from eyrov import ROOT  # noqa: E402
+from eyrov.video import VideoAnalyzer, run  # noqa: E402
 
 RAW = ROOT / "data" / "raw"
 OUT = ROOT / "reports" / "demo"
