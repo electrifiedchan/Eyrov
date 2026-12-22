@@ -48,6 +48,11 @@ STOCK_MIN_PX = 64  # minimum person height in pixels for test clips
 SUBJECT_MIN_PRESENCE = 0.6  # a test-clip track counts as the labelled subject if visible in >= 60% of frames
 N_FOLDS = 5
 IMG_EXT = ".jpg"
+# Images per class taken from your own recordings (data/raw/own/<clip>.mp4 + <clip>_labels.json).
+OWN_QUOTA = {
+    "own_2": {"walking": 14, "standing": 6},     # walking toward / away / sideways; standing facing camera
+    "own_all": {"walking": 6, "standing": 14},   # walking toward / away; standing side and back views
+}
 
 
 def read_sequences(path: Path) -> dict[str, list[tuple[int, int]]]:
@@ -138,6 +143,39 @@ def build_kth(model, rng: random.Random) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def build_own(model, rng: random.Random) -> pd.DataFrame:
+    """Frames from your own fixed-camera recordings, using the segments in <clip>_labels.json.
+    These add the views KTH lacks (walking toward/away/sideways, standing side/back). They are
+    always training data (fold -1): there is only one person, so they cannot be a fair test."""
+    rows = []
+    for clip, quota in OWN_QUOTA.items():
+        video = RAW / "own" / f"{clip}.mp4"
+        labels = RAW / "own" / f"{clip}_labels.json"
+        if not (video.exists() and labels.exists()):
+            tqdm.write(f"  skip {clip}: video or labels missing")
+            continue
+        cap = cv2.VideoCapture(str(video))
+        fps = cap.get(cv2.CAP_PROP_FPS)
+        cap.release()
+        segs = json.loads(labels.read_text())["segments"]
+        for label, n_wanted in quota.items():
+            cand = [int(t * fps) for s0, s1, lab in segs if lab == label
+                    for t in np.arange(s0 + 0.2, s1 - 0.2, 0.25)]
+            frames = read_frames(video, cand)
+            usable = [(i, f, ps[0]) for (i, f), ps in zip(frames, detect(model, [f for _, f in frames]))
+                      if ps and is_usable(ps[0], f.shape, min_height_frac=0.0, min_height_px=120)]
+            pick = [usable[j] for j in np.linspace(0, len(usable) - 1, min(n_wanted, len(usable))).astype(int)] if usable else []
+            for i, frame, person in pick:
+                crop, window = square_crop(frame, person.box)
+                sample_id = f"{clip}_f{i:05d}_{label}"
+                save(OUT / "own", label, sample_id, crop, frame)
+                rows.append({"id": sample_id, "label": label, "source_class": clip, "person": 0, "scenario": "own",
+                             "group": "own", "fold": -1, "video": clip, "frame_idx": i,
+                             "usable_candidates": f"{len(usable)}/{len(frames)}", **person_row(person, window)})
+            tqdm.write(f"  {clip} {label}: {len(pick)} images from {len(usable)} usable frames")
+    return pd.DataFrame(rows)
+
+
 def build_stock(model) -> pd.DataFrame:
     """Clip labels describe the clip's subject(s), not passers-by. We track everyone and keep only
     tracks visible in at least SUBJECT_MIN_PRESENCE of the frames; brief passers-by are dropped."""
@@ -199,7 +237,7 @@ def main() -> None:
     rng = random.Random(SEED)
     model = load_pose_model()
     # Start from a clean output folder so reruns never leave stale images behind.
-    for sub in ("kth", "stock_test"):
+    for sub in ("kth", "own", "stock_test"):
         if (OUT / sub).exists():
             shutil.rmtree(OUT / sub)
         (OUT / sub).mkdir(parents=True)
@@ -207,6 +245,12 @@ def main() -> None:
     print("Building KTH train/val set ...")
     kth = build_kth(model, rng)
     kth.to_csv(OUT / "kth" / "metadata.csv", index=False)
+
+    print("Adding your own recordings ...")
+    own = build_own(model, rng)
+    own.to_csv(OUT / "own" / "metadata.csv", index=False)
+    if len(own):
+        contact_sheet(own, OUT / "own", FIG / "dataset_own.jpg")
 
     print("Building out-of-domain test set ...")
     stock = build_stock(model)
@@ -223,6 +267,8 @@ def main() -> None:
             "per_fold": kth.groupby(["fold", "label"]).size().unstack().to_dict(orient="index"),
             "persons": int(kth.person.nunique()),
         },
+        "own": {"per_class": own.label.value_counts().to_dict() if len(own) else {}},
+        "training_total_per_class": pd.concat([kth, own]).label.value_counts().to_dict(),
         "stock_test": {
             "per_class": stock.label.value_counts().to_dict(),
             "per_clip": stock.groupby("video").size().to_dict(),

@@ -32,6 +32,16 @@
   },
   "persons": 25
  },
+ "own": {
+  "per_class": {
+   "walking": 20,
+   "standing": 20
+  }
+ },
+ "training_total_per_class": {
+  "walking": 120,
+  "standing": 120
+ },
  "stock_test": {
   "per_class": {
    "walking": 46,

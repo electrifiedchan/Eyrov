@@ -2,9 +2,9 @@
  "commons_Walking_in_the_sands": {
   "subject_tracks": 1,
   "subject_frames": 533,
-  "image_only": 0.99812382739212,
+  "image_only": 0.9962476547842402,
   "image_only_coverage": 1.0,
-  "motion_only": 0.9787644787644788,
+  "motion_only": 1.0,
   "motion_only_coverage": 0.9718574108818011,
   "fused": 1.0,
   "fused_coverage": 1.0,
@@ -14,44 +14,44 @@
   "label": "walking",
   "group": "sands",
   "frames": 533,
-  "seconds": 34.9,
-  "processing_fps": 15.3
+  "seconds": 11.1,
+  "processing_fps": 48.1
  },
  "commons_Kobuleti2025ispani-walking_t9-33": {
   "subject_tracks": 1,
   "subject_frames": 719,
-  "image_only": 0.8623087621696801,
+  "image_only": 0.41307371349095967,
   "image_only_coverage": 1.0,
-  "motion_only": 0.06676136363636363,
+  "motion_only": 0.0,
   "motion_only_coverage": 0.9791376912378303,
-  "fused": 0.5396383866481224,
+  "fused": 0.28789986091794156,
   "fused_coverage": 1.0,
-  "final": 0.6008344923504868,
+  "final": 0.13908205841446453,
   "final_coverage": 1.0,
-  "flips_per_10s": 4.17240372178412,
+  "flips_per_10s": 3.337922977427296,
   "label": "walking",
   "group": "kobuleti",
   "frames": 720,
-  "seconds": 47.8,
-  "processing_fps": 15.1
+  "seconds": 17.7,
+  "processing_fps": 40.8
  },
  "commons_Pasejo_en_Hong_Kong_Island_2014": {
   "subject_tracks": 1,
   "subject_frames": 292,
-  "image_only": 0.5171232876712328,
+  "image_only": 0.2910958904109589,
   "image_only_coverage": 1.0,
-  "motion_only": 0.4404332129963899,
+  "motion_only": 0.259927797833935,
   "motion_only_coverage": 0.9486301369863014,
-  "fused": 0.4143835616438356,
+  "fused": 0.2910958904109589,
   "fused_coverage": 1.0,
-  "final": 0.4965753424657534,
+  "final": 0.4452054794520548,
   "final_coverage": 1.0,
   "flips_per_10s": 3.027245206861756,
   "label": "walking",
   "group": "hongkong",
   "frames": 323,
-  "seconds": 16.2,
-  "processing_fps": 19.9
+  "seconds": 6.4,
+  "processing_fps": 50.2
  },
  "commons_Bagrati-Cathedral-walking-man_t0-7.5": {
   "subject_tracks": 1,
@@ -68,8 +68,8 @@
   "label": "walking",
   "group": "bagrati",
   "frames": 225,
-  "seconds": 12.0,
-  "processing_fps": 18.7
+  "seconds": 4.8,
+  "processing_fps": 46.8
  },
  "commons_Bagrati-Cathedral-walking-man_t12.5-18": {
   "subject_tracks": 1,
@@ -86,33 +86,33 @@
   "label": "standing",
   "group": "bagrati",
   "frames": 165,
-  "seconds": 9.5,
-  "processing_fps": 17.4
+  "seconds": 3.6,
+  "processing_fps": 45.7
  },
  "commons_People_waiting_to_cross_the_street_crop_t0-8": {
   "subject_tracks": 3,
   "subject_frames": 720,
-  "image_only": 0.38898163606010017,
+  "image_only": 0.998330550918197,
   "image_only_coverage": 0.8319444444444445,
   "motion_only": 1.0,
   "motion_only_coverage": 0.8430555555555556,
-  "fused": 0.956989247311828,
+  "fused": 1.0,
   "fused_coverage": 0.9041666666666667,
-  "final": 0.9423347398030942,
+  "final": 1.0,
   "final_coverage": 0.9875,
-  "flips_per_10s": 0.8359456635318705,
+  "flips_per_10s": 0.0,
   "label": "standing",
   "group": "crossing",
   "frames": 240,
-  "seconds": 18.1,
-  "processing_fps": 13.3
+  "seconds": 5.6,
+  "processing_fps": 42.7
  },
  "commons_Monahejo_Geghard_04_t14-19.8": {
   "subject_tracks": 1,
   "subject_frames": 174,
   "image_only": 0.0,
   "image_only_coverage": 1.0,
-  "motion_only": 0.4779874213836478,
+  "motion_only": 0.46540880503144655,
   "motion_only_coverage": 0.9137931034482759,
   "fused": 0.0,
   "fused_coverage": 1.0,
@@ -122,14 +122,14 @@
   "label": "standing",
   "group": "geghard",
   "frames": 174,
-  "seconds": 9.1,
-  "processing_fps": 19.2
+  "seconds": 3.3,
+  "processing_fps": 53.3
  },
  "_mean_over_clips": {
-  "image_only": 0.5361720257085428,
-  "motion_only": 0.5662780681115543,
-  "fused": 0.5569842833546534,
-  "final": 0.5771063678027621,
-  "flips_per_10s": 1.147942084596821
+  "image_only": 0.5264877823244317,
+  "motion_only": 0.5321909432664831,
+  "fused": 0.5095535056010984,
+  "final": 0.5120410768380742,
+  "flips_per_10s": 0.9093097406127217
  }
 }

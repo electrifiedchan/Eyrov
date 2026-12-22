@@ -155,6 +155,28 @@ def youtube_windows(model) -> tuple[pd.DataFrame, list]:
     return pd.DataFrame(rows), sheet
 
 
+def own_windows(model) -> pd.DataFrame:
+    """One-second windows from your own recordings, labelled by the segments in <clip>_labels.json."""
+    rows = []
+    for labels in sorted((RAW / "own").glob("*_labels.json")):
+        meta = json.loads(labels.read_text())
+        video = RAW / "own" / meta["video"]
+        if not video.exists():
+            continue
+        for s0, s1, lab in meta["segments"]:
+            tracks = track_clip(model, video, [(s0, s1)])
+            if not tracks:
+                continue
+            obs = max(tracks.values(), key=len)  # the recorded person = longest track
+            for start, f in windows_from_track(obs):
+                rows.append({"video": f"{video.stem}@{s0}", "person": 0, "fold": -1,
+                             "source_class": f"own_{'walk' if lab == 'walking' else 'stand'}",
+                             "y": int(lab == "walking"), "start_frame": round(start, 2), **f})
+        n = [r for r in rows if r["video"].startswith(video.stem)]
+        tqdm.write(f"  {video.name}: {sum(r['y'] for r in n)} walking and {sum(1 - r['y'] for r in n)} standing windows")
+    return pd.DataFrame(rows)
+
+
 def label_sheet(sheet, path: Path, size: int = 128, cols: int = 10) -> None:
     """Contact sheet of every auto-labelled person, so the labels can be checked by eye."""
     tiles = []
@@ -207,18 +229,20 @@ def main() -> None:
     kth = pd.DataFrame(rows)
     yt, sheet = youtube_windows(model)
     label_sheet(sheet, ROOT / "reports" / "figures" / "motion_autolabels.jpg")
-    df = pd.concat([kth, yt], ignore_index=True)
+    own = own_windows(model)
+    df = pd.concat([kth, yt, own], ignore_index=True)
     df.to_csv(OUT / "motion_windows.csv", index=False)
 
-    # Each source contributes equal total weight per class, so 4,000 KTH windows don't drown out YouTube.
+    # Each (source, class) gets equal total weight, so 4,000 KTH windows don't drown out the rest.
+    source = np.where(df.person.values >= 1, "kth", np.where(df.person.values == -1, "yt", "own"))
     w = np.ones(len(df))
-    is_yt = df.person.values == -1
-    for src in (is_yt, ~is_yt):
+    for src in np.unique(source):
         for c in (0, 1):
-            sel = src & (df.y.values == c)
+            sel = (source == src) & (df.y.values == c)
             if sel.any():
                 w[sel] = 1.0 / sel.sum()
     w *= len(df) / w.sum()
+    is_yt = source != "kth"   # non-KTH windows always stay in training
 
     results = {"sources": df.groupby("source_class").size().to_dict()}
     tqdm.write("Step C: training the motion model (5 folds, split by person)")

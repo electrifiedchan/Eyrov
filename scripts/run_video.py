@@ -31,13 +31,17 @@ def main() -> None:
     ap.add_argument("--imgsz", type=int, default=640, help="detector input size; larger finds smaller people")
     ap.add_argument("--max-height", type=int, default=720, help="highest stream resolution to request")
     ap.add_argument("--note", default="", help="text shown at the bottom of the frame (e.g. a credit)")
+    ap.add_argument("--pose-model", default="yolo26n-pose",
+                    help="person/pose detector: yolo26n-pose (fast) or yolo26s-pose (finds more small people)")
+    ap.add_argument("--conf", type=float, default=0.25, help="detector confidence cut-off; lower finds more people")
     ap.add_argument("--no-image", action="store_true")
     ap.add_argument("--no-motion", action="store_true")
     ap.add_argument("--no-smooth", action="store_true")
     a = ap.parse_args()
     stats = run(a.source, save=a.save, show=a.show, max_seconds=a.max_seconds, imgsz=a.imgsz,
                 max_height=a.max_height, csv_path=a.csv, note=a.note,
-                use_image=not a.no_image, use_motion=not a.no_motion, smooth=not a.no_smooth)
+                use_image=not a.no_image, use_motion=not a.no_motion, smooth=not a.no_smooth,
+                pose_model=a.pose_model, conf=a.conf)
     print(json.dumps(stats))
 
 

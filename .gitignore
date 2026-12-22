@@ -21,3 +21,13 @@ reports/train_log.txt
 reports/*_log.txt
 reports/last_run.txt
 data/processed/motion/
+
+# Raw phone recordings dropped in the project root
+/*.mp4
+
+# Live-stream recordings: EarthCam has no reuse licence, keep local only
+reports/live/
+
+# Rendered demo videos are large; regenerate with demo.bat render
+reports/demo/*.mp4
+reports/own/

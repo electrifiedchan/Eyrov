@@ -43,11 +43,18 @@ MODELS = ROOT / "models"
 SEEDS = [0, 1, 2]  # trainable methods are repeated with 3 seeds and their probabilities averaged
 
 
-def load(split: str) -> tuple[pd.DataFrame, list[np.ndarray], list[np.ndarray]]:
-    df = pd.read_csv(DATA / split / "metadata.csv")
+def load(*splits: str) -> tuple[pd.DataFrame, list[np.ndarray], list[np.ndarray]]:
+    dfs, crops, frames = [], [], []
+    for split in splits:
+        meta = DATA / split / "metadata.csv"
+        if not meta.exists() or meta.stat().st_size < 5:
+            continue
+        df = pd.read_csv(meta)
+        dfs.append(df)
+        crops += [cv2.imread(str(DATA / split / "crops" / r.label / f"{r.id}.jpg")) for r in df.itertuples()]
+        frames += [cv2.imread(str(DATA / split / "frames" / r.label / f"{r.id}.jpg")) for r in df.itertuples()]
+    df = pd.concat(dfs, ignore_index=True)
     df["y"] = (df.label == "walking").astype(int)
-    crops = [cv2.imread(str(DATA / split / "crops" / r.label / f"{r.id}.jpg")) for r in df.itertuples()]
-    frames = [cv2.imread(str(DATA / split / "frames" / r.label / f"{r.id}.jpg")) for r in df.itertuples()]
     return df, crops, frames
 
 
@@ -156,13 +163,17 @@ def main() -> None:
 
     tqdm.write("Loading data and encoding DINOv3 features ...")
     dino = DinoEncoder()
-    kth = prepare(*load("kth"), dino)
+    # Training pool: KTH (folds 0-4, split by person) + your own recordings (fold -1, always training).
+    kth = prepare(*load("kth", "own"), dino)
     test = prepare(*load("stock_test"), dino)
     folds = kth["df"].fold.values
+    cv_folds = sorted(f for f in set(folds) if f >= 0)
+    tqdm.write(f"Training pool: {dict(kth['df'].label.value_counts())} "
+               f"(of which your recordings: {int((folds == -1).sum())})")
 
     tqdm.write("Loading zero-shot SigLIP 2 ...")
     methods = [ZeroShot(), MobileNet("frames"), MobileNet("crops"), DinoProbe(), PoseMLP("pose_legs"), PoseMLP("pose_all")]
-    n_folds = len(set(folds))
+    n_folds = len(cv_folds)
     bar = tqdm(total=len(methods) * (n_folds + 1), desc="Overall", unit="job", position=0)
     results = {}
     for mi, m in enumerate(methods, 1):
@@ -172,7 +183,7 @@ def main() -> None:
         # 1) person-grouped 5-fold CV on KTH
         oof = np.zeros(len(folds))
         fold_scores = []
-        for f in sorted(set(folds)):
+        for f in cv_folds:
             bar.set_postfix_str(f"{m.name} fold {f + 1}/{n_folds}")
             tr, te = subset(kth, np.where(folds != f)[0]), subset(kth, np.where(folds == f)[0])
             p = np.mean([m.predict(m.fit(tr, s), te) for s in seeds], axis=0)
@@ -197,7 +208,7 @@ def main() -> None:
 
         results[m.name] = {"cv": cv, "cv_folds": fold_scores, "ood": ood, "ood_per_clip": per_clip,
                            "head_ms_per_image": ms}
-        pd.DataFrame({"id": kth["df"].id, "y": kth["y"], "fold": folds, "p_walking": oof}).to_csv(
+        pd.DataFrame({"id": kth["df"].id, "y": kth["y"], "fold": folds, "p_walking": oof})[folds >= 0].to_csv(
             REPORTS / "predictions" / f"{m.name}_kth_oof.csv", index=False)
         pd.DataFrame({"id": test["df"].id, "group": test["df"].group, "y": test["y"], "p_walking": p_test}).to_csv(
             REPORTS / "predictions" / f"{m.name}_stock_test.csv", index=False)
