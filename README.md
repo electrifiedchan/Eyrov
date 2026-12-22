@@ -4,6 +4,23 @@ A deep learning system that labels each person as **Standing** or **Walking**: t
 per class, then run on video files, a webcam and a **live street camera**, with every person tracked and
 labelled separately.
 
+## Summary for reviewers
+
+| | |
+|---|---|
+| **Demo video** | [`samples/demo.mp4`](samples/demo.mp4) (32 s, 6 MB): every person tracked and labelled, on clips the model never trained on |
+| **Final model** | YOLO26-pose keypoints → small MLP on torso and leg positions (single frame), plus a motion model on 1 s of leg movement that decides the label on video |
+| **Data** | 100 Standing + 100 Walking images from KTH Actions (25 people × 4 scenes per class) |
+| **Validation** | 5-fold cross-validation **split by person** (20 + 20 images per fold): **96.0% ± 2.0** |
+| **Outside test** | 90 images from 7 new Wikimedia Commons clips, never used for training: 55.6% single frame. Why it drops is the main finding below |
+| **Live stream** | `demo.bat` → 1 runs on the EarthCam Abbey Road live camera at 13–15 FPS |
+| **Run** | `python scripts/run_video.py --source samples/demo_input.mp4 --show` (more below) |
+
+![Confusion matrices](reports/figures/confusion.png)
+
+Validation confusion matrix (left): 93 of 100 standing and 99 of 100 walking correct. 
+Sample test frames with credits: [`samples/test_frames/`](samples/test_frames).
+
 ![Results on clips the model never saw](reports/figures/demo_board.jpg)
 
 ## The key finding

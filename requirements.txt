@@ -14,3 +14,4 @@ matplotlib>=3.9
 tqdm>=4.66
 gradio>=5.0
 lap>=0.5          # ByteTrack association (multi-person tracking)
+yt-dlp>=2025.1      # YouTube and live-stream input

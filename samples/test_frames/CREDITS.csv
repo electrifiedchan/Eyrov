@@ -1,0 +1,10 @@
+id,label,group,licence,author,source_page
+commons_Walking_in_the_sands_f00016_t1,walking,sands,CC BY 3.0,sgu18ify,https://commons.wikimedia.org/wiki/File:Walking_in_the_sands.webm
+commons_Kobuleti2025ispani-walking_t9-33_f00021_t1,walking,kobuleti,CC BY 4.0,Vitaly Zdanevich,https://commons.wikimedia.org/wiki/File:Kobuleti2025ispani-walking.webm
+commons_Pasejo_en_Hong_Kong_Island_2014_f00009_t1,walking,hongkong,CC BY-SA 4.0,RG72,https://commons.wikimedia.org/wiki/File:Pasejo_en_Hong_Kong_Island_(2014).webm
+commons_Bagrati-Cathedral-walking-man_t0-7.5_f00006_t1,walking,bagrati,CC BY 4.0,see source page,https://commons.wikimedia.org/wiki/File:Bagrati-Cathedral2026september-cross-ans-walking-man.webm
+commons_People_waiting_to_cross_the_street_crop_t0-8_f00007_t1,standing,crossing,CC BY-SA 3.0,Amada44,https://commons.wikimedia.org/wiki/File:People_waiting_to_cross_the_street.webm
+commons_Monahejo_Geghard_04_t14-19.8_f00005_t1,standing,geghard,CC BY-SA 4.0,RG72,https://commons.wikimedia.org/wiki/File:Mona%C4%A5ejo_Geghard_04.webm
+
+# samples/demo_input.mp4: 'People waiting to cross the street' by Amada44, CC BY-SA 3.0, https://commons.wikimedia.org/wiki/File:People_waiting_to_cross_the_street.webm (trimmed and cropped)
+# samples/demo.mp4: annotated output on clips by Brollstock.com (CC BY), Amada44 (CC BY-SA 3.0), sgu18ify (CC BY 3.0), Jomy Pullokaran's World (CC BY)
