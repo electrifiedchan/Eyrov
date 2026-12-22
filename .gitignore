@@ -31,3 +31,4 @@ reports/live/
 # Rendered demo videos are large; regenerate with demo.bat render
 reports/demo/*.mp4
 reports/own/
+samples/setup_test_output.mp4
