@@ -32,3 +32,6 @@ reports/live/
 reports/demo/*.mp4
 reports/own/
 samples/setup_test_output.mp4
+
+# Personal interview guide (contains own recordings and live-camera frames)
+guide_build/
