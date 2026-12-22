@@ -29,6 +29,7 @@ import numpy as np
 import pandas as pd
 import torch
 from sklearn.metrics import accuracy_score, f1_score, roc_auc_score
+from tqdm import tqdm
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from evora import ROOT  # noqa: E402
@@ -153,38 +154,46 @@ def main() -> None:
     (REPORTS / "predictions").mkdir(parents=True, exist_ok=True)
     MODELS.mkdir(exist_ok=True)
 
-    print("Loading data and encoding DINOv3 features ...")
+    tqdm.write("Loading data and encoding DINOv3 features ...")
     dino = DinoEncoder()
     kth = prepare(*load("kth"), dino)
     test = prepare(*load("stock_test"), dino)
     folds = kth["df"].fold.values
 
+    tqdm.write("Loading zero-shot SigLIP 2 ...")
     methods = [ZeroShot(), MobileNet("frames"), MobileNet("crops"), DinoProbe(), PoseMLP("pose_legs"), PoseMLP("pose_all")]
+    n_folds = len(set(folds))
+    bar = tqdm(total=len(methods) * (n_folds + 1), desc="Overall", unit="job", position=0)
     results = {}
-    for m in methods:
-        print(f"\n== {m.name}")
+    for mi, m in enumerate(methods, 1):
+        tqdm.write(f"\n[{mi}/{len(methods)}] {m.name}")
         seeds = SEEDS if m.trainable else [0]
 
         # 1) person-grouped 5-fold CV on KTH
         oof = np.zeros(len(folds))
         fold_scores = []
         for f in sorted(set(folds)):
+            bar.set_postfix_str(f"{m.name} fold {f + 1}/{n_folds}")
             tr, te = subset(kth, np.where(folds != f)[0]), subset(kth, np.where(folds == f)[0])
             p = np.mean([m.predict(m.fit(tr, s), te) for s in seeds], axis=0)
             oof[folds == f] = p
             fold_scores.append(metrics(te["y"], p))
-            print(f"   fold {f}: acc={fold_scores[-1]['acc']:.3f}")
+            tqdm.write(f"   fold {f + 1}/{n_folds}: accuracy on unseen people = {100 * fold_scores[-1]['acc']:.1f}%")
+            bar.update()
         cv = {k: (float(np.mean([s[k] for s in fold_scores])), float(np.std([s[k] for s in fold_scores])))
               for k in fold_scores[0]}
 
         # 2) retrain on all KTH, test out-of-domain
+        bar.set_postfix_str(f"{m.name} final model + outside test")
         fitted = [m.fit(kth, s) for s in seeds]
+        bar.update()
         p_test = np.mean([m.predict(model, test) for model in fitted], axis=0)
         ood = metrics(test["y"], p_test)
         per_clip = {g: float(((p_test[test["df"].group == g] >= 0.5) == test["y"][test["df"].group == g]).mean())
                     for g in sorted(test["df"].group.unique())}
         ms = timed_ms(lambda: m.predict(fitted[0], test), len(test["y"]))
-        print(f"   CV acc={cv['acc'][0]:.3f}±{cv['acc'][1]:.3f} | out-of-domain acc={ood['acc']:.3f} f1={ood['f1']:.3f}")
+        tqdm.write(f"   => home test (KTH, 5 folds): {100 * cv['acc'][0]:.1f}% +/- {100 * cv['acc'][1]:.1f}"
+                   f"  |  outside test (new footage): {100 * ood['acc']:.1f}%")
 
         results[m.name] = {"cv": cv, "cv_folds": fold_scores, "ood": ood, "ood_per_clip": per_clip,
                            "head_ms_per_image": ms}
@@ -200,6 +209,7 @@ def main() -> None:
         elif fitted[0] is not None:
             torch.save(fitted[0].state_dict(), MODELS / f"{m.name}_seed0.pt")
 
+    bar.close()
     (REPORTS / "results.json").write_text(json.dumps(results, indent=1))
     rows = ["| Method | KTH 5-fold CV acc (by person) | CV AUC | Out-of-domain acc | OOD F1 | OOD AUC |",
             "|---|---|---|---|---|---|"]

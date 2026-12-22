@@ -1,4 +1,4 @@
-﻿"""Build the image dataset (~100 per class) and the out-of-domain test set.
+"""Build the image dataset (~100 per class) and the out-of-domain test set.
 
 Training / validation set (KTH, 160x120 greyscale, static camera)
     walking  <- KTH "walking"
@@ -31,6 +31,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 import pandas as pd
+from tqdm import tqdm
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from evora import ROOT  # noqa: E402
@@ -101,7 +102,7 @@ def build_kth(model, rng: random.Random) -> pd.DataFrame:
     fold_of = {p: i % N_FOLDS for i, p in enumerate(shuffled)}
 
     rows, skipped = [], []
-    for p in persons:
+    for p in tqdm(persons, desc="KTH: picking 8 images per person", unit="person"):
         for s in range(1, 5):
             # Alternate the two "standing" sources so both appear for every person and scenario.
             standing_src = ["handwaving", "handclapping"] if (p + s) % 2 == 0 else ["handclapping", "handwaving"]
@@ -141,7 +142,7 @@ def build_stock(model) -> pd.DataFrame:
     """Clip labels describe the clip's subject(s), not passers-by. We track everyone and keep only
     tracks visible in at least SUBJECT_MIN_PRESENCE of the frames; brief passers-by are dropped."""
     rows = []
-    for name, label, group, _url, licence, author, page, _trim, _crop in STOCK:
+    for name, label, group, _url, licence, author, page, _trim, _crop in tqdm(STOCK, desc="Test clips: tracking people", unit="clip"):
         video = RAW / "stock" / label / name
         cap = cv2.VideoCapture(str(video))
         n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
@@ -175,7 +176,7 @@ def build_stock(model) -> pd.DataFrame:
                     "track_id": person.track_id, "licence": licence, "author": author, "source_page": page,
                     **person_row(person, window),
                 })
-        print(f"  {name}: subjects={sorted(subjects)} of {len(presence)} tracks, samples={sum(r['video'] == name for r in rows)}")
+        tqdm.write(f"  {name}: kept {len(subjects)} of {len(presence)} people, {sum(r['video'] == name for r in rows)} images")
     return pd.DataFrame(rows)
 
 

@@ -137,13 +137,24 @@ def finetune_mobilenet(images_bgr, labels, epochs: int = 15, lr: float = 3e-4, b
                                          shuffle=True, generator=torch.Generator().manual_seed(seed))
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.05)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=lr, total_steps=epochs * len(loader))
+    from tqdm import tqdm
+
     model.train()
-    for _ in range(epochs):
+    epochs_bar = tqdm(range(epochs), desc=f"  MobileNet seed {seed}", unit="epoch", leave=False, position=1)
+    for _ in epochs_bar:
+        losses, correct, seen = [], 0, 0
         for x, y in loader:
+            x, y = x.to(DEVICE), y.to(DEVICE)
             opt.zero_grad()
-            nn.functional.cross_entropy(model(x.to(DEVICE)), y.to(DEVICE), label_smoothing=0.1).backward()
+            out = model(x)
+            loss = nn.functional.cross_entropy(out, y, label_smoothing=0.1)
+            loss.backward()
             opt.step()
             sched.step()
+            losses.append(loss.item())
+            correct += (out.argmax(1) == y).sum().item()
+            seen += len(y)
+        epochs_bar.set_postfix(loss=f"{np.mean(losses):.3f}", train_acc=f"{100 * correct / seen:.0f}%")
     return model.eval()
 
 

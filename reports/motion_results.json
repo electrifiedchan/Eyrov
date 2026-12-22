@@ -1,0 +1,78 @@
+{
+ "sources": {
+  "handclapping": 1502,
+  "handwaving": 1576,
+  "walking": 1229,
+  "yt_walk": 518
+ },
+ "motion_body": {
+  "features": [
+   "leg_osc",
+   "knee_osc",
+   "leglen_osc"
+  ],
+  "kth_cv_acc": [
+   0.9926158018200985,
+   0.006674275781648573
+  ],
+  "kth_cv_auc": 0.9999360272724724,
+  "n_windows": 4825,
+  "coef": {
+   "leg_osc": 3.45,
+   "knee_osc": 9.75,
+   "leglen_osc": 0.917
+  }
+ },
+ "motion_all": {
+  "features": [
+   "leg_osc",
+   "knee_osc",
+   "leglen_osc",
+   "drift",
+   "scale_rate"
+  ],
+  "kth_cv_acc": [
+   0.9995459704880817,
+   0.0009080590238365715
+  ],
+  "kth_cv_auc": 0.9999992069496587,
+  "n_windows": 4825,
+  "coef": {
+   "leg_osc": 2.438,
+   "knee_osc": 4.482,
+   "leglen_osc": 0.98,
+   "drift": 5.312,
+   "scale_rate": -0.057
+  }
+ },
+ "feature_medians": {
+  "handclapping": {
+   "leg_osc": 0.022,
+   "knee_osc": 0.006,
+   "leglen_osc": 0.016,
+   "drift": 0.061,
+   "scale_rate": 0.023
+  },
+  "handwaving": {
+   "leg_osc": 0.029,
+   "knee_osc": 0.007,
+   "leglen_osc": 0.016,
+   "drift": 0.071,
+   "scale_rate": 0.072
+  },
+  "walking": {
+   "leg_osc": 0.719,
+   "knee_osc": 0.083,
+   "leglen_osc": 0.114,
+   "drift": 2.195,
+   "scale_rate": 0.05
+  },
+  "yt_walk": {
+   "leg_osc": 0.401,
+   "knee_osc": 0.046,
+   "leglen_osc": 0.042,
+   "drift": 1.859,
+   "scale_rate": 0.036
+  }
+ }
+}
