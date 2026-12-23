@@ -3,11 +3,14 @@
 Labels every person in a video as **Standing** or **Walking**. Trained on 100 images per class.
 Runs on video files, a webcam, or a live street camera.
 
-![Demo frames](reports/figures/demo_board.jpg)
+![Demo: every person tracked and labelled](samples/demo_preview.gif)
+
+**Full demo video (32 s, MP4):** [watch / download](https://raw.githubusercontent.com/electrifiedchan/Eyrov/main/samples/demo.mp4).
+GitHub does not play MP4 files on its file pages, so this link opens the video file directly.
 
 | | |
 |---|---|
-| Demo video | [`samples/demo.mp4`](samples/demo.mp4), 32 s, on clips the model never trained on |
+| Demo video | [32 s MP4](https://raw.githubusercontent.com/electrifiedchan/Eyrov/main/samples/demo.mp4), on clips the model never trained on (preview above) |
 | Validation accuracy | **96.0% ± 2.0**, 5-fold cross-validation, split by person |
 | Setup (Windows) | double-click `setup.bat`, then `demo.bat` |
 
